@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Radar do Dragão - Comparador de Ki</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #ff7b00; color: #222; text-align: center; padding: 20px; }
+    .painel { background: white; max-width: 750px; margin: auto; padding: 25px; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+    select { padding: 10px; font-size: 16px; border-radius: 6px; margin: 10px; }
+    .comparacao { display: flex; justify-content: space-around; margin-top: 25px; flex-wrap: wrap; gap: 20px; }
+    .lutador { width: 280px; padding: 15px; border: 2px solid #eee; border-radius: 12px; }
+    .lutador img { height: 220px; object-fit: contain; }
+    .ki-badge { background: #ff4500; color: white; padding: 6px 12px; border-radius: 20px; font-weight: bold; display: inline-block; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="painel">
+    <h1>Comparador de Poder (Dragon Ball)</h1>
+    <p>Escolha dois guerreiros para analisar o Ki base:</p>
+
+    <div>
+      <select id="select1" onchange="atualizarComparacao()"></select>
+      <strong>VS</strong>
+      <select id="select2" onchange="atualizarComparacao()"></select>
+    </div>
+
+    <div class="comparacao">
+      <div class="lutador" id="box1"></div>
+      <div class="lutador" id="box2"></div>
+    </div>
+  </div>
+
+  <script>
+    let guerreiros = [];
+
+    async function carregarGuerreiros() {
+      // CHAMADA DA API AQUI:
+      const resposta = await fetch('https://dragonball-api.com/api/characters?limit=30');
+      const json = await resposta.json();
+      guerreiros = json.items;
+
+      const s1 = document.getElementById('select1');
+      const s2 = document.getElementById('select2');
+
+      guerreiros.forEach((g, index) => {
+        s1.innerHTML += `<option value="${index}">${g.name}</option>`;
+        s2.innerHTML += `<option value="${index}">${g.name}</option>`;
+      });
+
+      s2.selectedIndex = 1; // Seleciona o segundo personagem por padrão
+      atualizarComparacao();
+    }
+
+    function atualizarComparacao() {
+      const g1 = guerreiros[document.getElementById('select1').value];
+      const g2 = guerreiros[document.getElementById('select2').value];
+
+      renderizarBox('box1', g1);
+      renderizarBox('box2', g2);
+    }
+
+    function renderizarBox(elementId, p) {
+      document.getElementById(elementId).innerHTML = `
+        <img src="${p.image}" alt="${p.name}">
+        <h2>${p.name}</h2>
+        <p><strong>Raça:</strong> ${p.race}</p>
+        <p><strong>Afiliação:</strong> ${p.affiliation}</p>
+        <div class="ki-badge">Ki: ${p.ki}</div>
+      `;
+    }
+
+    carregarGuerreiros();
+  </script>
+</body>
+</html>
